@@ -1,7 +1,16 @@
-let app = axum::Router::new()
-    .route("/posts", axum::routing::post(posts::create_post))
-    .route("/posts", axum::routing::get(posts::list_posts))
-    .route("/posts/{id}", axum::routing::get(posts::get_post))
-    .route("/posts/{id}", axum::routing::patch(posts::update_post))
-    .route("/posts/{id}", axum::routing::delete(posts::delete_post))
-    .with_state(state);
+use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    dotenvy::dotenv().ok();
+
+    tracing_subscriber::registry()
+        .with(
+            tracing_subscriber::EnvFilter::try_from_default_env()
+                .unwrap_or_else(|_| "rustboard_api=debug,tower_http=debug".into()),
+        )
+        .with(tracing_subscriber::fmt::layer())
+        .init();
+
+    let config = std::sync::Arc::new(crate::config::Config::from_env()?);
+    // ... 이하 기존 코드 동일
