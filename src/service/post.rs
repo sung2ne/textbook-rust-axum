@@ -1,11 +1,8 @@
-fn check_ownership(
-    post_author_id: i64,
-    requester_id: i64,
-    requester_role: &Role,
-) -> Result<(), ServiceError> {
-    if post_author_id == requester_id || *requester_role == Role::Admin {
-        Ok(())
-    } else {
-        Err(ServiceError::Forbidden)
-    }
+pub async fn create(
+    &self,
+    input: CreatePostInput,
+    author_id: i64,
+) -> Result<Post, ServiceError> {
+    let post = self.repo.insert(input, author_id).await?;
+    Ok(post)
 }

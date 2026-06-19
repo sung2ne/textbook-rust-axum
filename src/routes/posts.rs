@@ -10,7 +10,6 @@ pub async fn update_post(
         auth_user.user_id,
         &auth_user.role,
     ).await?;
-
     Ok(Json(PostResponse::from(post)))
 }
 
@@ -24,6 +23,5 @@ pub async fn delete_post(
         auth_user.user_id,
         &auth_user.role,
     ).await?;
-
     Ok(StatusCode::NO_CONTENT)
 }
