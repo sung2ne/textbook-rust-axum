@@ -1,5 +1,3 @@
-const { DataTypes } = require('sequelize');
-
 module.exports = (sequelize) => {
   const Post = sequelize.define('Post', {
     id: {
@@ -23,11 +21,6 @@ module.exports = (sequelize) => {
     tableName: 'posts',
     underscored: true,
   });
-
-  Post.associate = (models) => {
-    Post.belongsTo(models.User, { foreignKey: 'author_id' });
-    Post.hasMany(models.Comment, { foreignKey: 'post_id' });
-  };
 
   return Post;
 };
