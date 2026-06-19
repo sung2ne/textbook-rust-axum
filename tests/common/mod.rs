@@ -1,25 +1,10 @@
-pub struct TestContext {
-    post_repo: Arc<InMemoryPostRepository>,
-    user_repo: Arc<InMemoryUserRepository>,
-    state: AppState,
-}
-
-impl TestContext {
-    pub fn new() -> Self {
-        let post_repo = Arc::new(InMemoryPostRepository::new());
-        let user_repo = Arc::new(InMemoryUserRepository::new());
-        let state = AppState::new_for_test(
-            post_repo.clone() as DynPostRepository,
-            user_repo.clone() as DynUserRepository,
-        );
-        Self {
-            post_repo,
-            user_repo,
-            state,
-        }
-    }
-
-    pub fn app(&self) -> Router {
-        create_router(self.state.clone())
+pub async fn get_test_pool() -> PgPool {
+    if let Ok(url) = std::env::var("DATABASE_URL") {
+        // CI services 블록에서 제공하는 URL 사용
+        PgPool::connect(&url).await.expect("DB 연결 실패")
+    } else {
+        // 로컬: testcontainers로 새 컨테이너 시작
+        // (IntegrationTestContext::new() 내부 로직)
+        panic!("DATABASE_URL이 없으면 testcontainers를 사용하세요")
     }
 }
