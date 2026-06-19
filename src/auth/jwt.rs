@@ -1,9 +1,14 @@
-use serde::{Deserialize, Serialize};
+use jsonwebtoken::{decode, DecodingKey, Validation, Algorithm};
 
-#[derive(Debug, Serialize, Deserialize)]
-pub struct Claims {
-    pub sub: String,       // 사용자 ID (문자열)
-    pub email: String,
-    pub role: String,
-    pub exp: i64,          // 만료 시각 (Unix timestamp)
+pub fn verify_token(
+    token: &str,
+    secret: &str,
+) -> Result<Claims, jsonwebtoken::errors::Error> {
+    let token_data = decode::<Claims>(
+        token,
+        &DecodingKey::from_secret(secret.as_bytes()),
+        &Validation::new(Algorithm::HS256),
+    )?;
+
+    Ok(token_data.claims)
 }

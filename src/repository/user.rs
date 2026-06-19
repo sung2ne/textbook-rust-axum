@@ -1,20 +1,19 @@
-use async_trait::async_trait;
-
-use crate::domain::user::User;
-use crate::repository::error::RepositoryError;
-
-#[async_trait]
-pub trait UserRepository {
-    async fn insert(
+impl UserRepository {
+    pub async fn update_password_hash(
         &self,
-        email: &str,
-        password_hash: &str,
-        display_name: &str,
-    ) -> Result<User, RepositoryError>;
+        user_id: i64,
+        new_hash: &str,
+    ) -> Result<(), RepositoryError> {
+        sqlx::query!(
+            r#"UPDATE users
+            SET password_hash = $1, updated_at = NOW()
+            WHERE id = $2"#,
+            new_hash,
+            user_id
+        )
+        .execute(&self.pool)
+        .await?;
 
-    async fn find_by_email(&self, email: &str) -> Result<Option<User>, RepositoryError>;
-
-    async fn find_by_id(&self, id: i64) -> Result<Option<User>, RepositoryError>;
+        Ok(())
+    }
 }
-
-pub type DynUserRepository = std::sync::Arc<dyn UserRepository + Send + Sync>;
