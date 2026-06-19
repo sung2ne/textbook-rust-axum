@@ -1,16 +1,9 @@
-use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
+use crate::middleware::rate_limit_error::rate_limit_error_response;
 
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    dotenvy::dotenv().ok();
-
-    tracing_subscriber::registry()
-        .with(
-            tracing_subscriber::EnvFilter::try_from_default_env()
-                .unwrap_or_else(|_| "rustboard_api=debug,tower_http=debug".into()),
-        )
-        .with(tracing_subscriber::fmt::layer())
-        .init();
-
-    let config = std::sync::Arc::new(crate::config::Config::from_env()?);
-    // ... 이하 기존 코드 동일
+let governor_conf = GovernorConfigBuilder::default()
+    .per_second(10)
+    .burst_size(30)
+    .key_extractor(ForwardedIpKeyExtractor)
+    .error_handler(move |e| rate_limit_error_response(e))
+    .finish()
+    .unwrap();
