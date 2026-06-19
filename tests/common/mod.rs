@@ -1,13 +1,25 @@
-use axum::Router;
-use rustboard_api::state::AppState;
-use rustboard_api::repository::post::InMemoryPostRepository;
-use rustboard_api::repository::user::InMemoryUserRepository;
-use std::sync::Arc;
+pub struct TestContext {
+    post_repo: Arc<InMemoryPostRepository>,
+    user_repo: Arc<InMemoryUserRepository>,
+    state: AppState,
+}
 
-pub fn test_app() -> Router {
-    let state = AppState::new_for_test(
-        Arc::new(InMemoryPostRepository::new()),
-        Arc::new(InMemoryUserRepository::new()),
-    );
-    rustboard_api::routes::create_router(state)
+impl TestContext {
+    pub fn new() -> Self {
+        let post_repo = Arc::new(InMemoryPostRepository::new());
+        let user_repo = Arc::new(InMemoryUserRepository::new());
+        let state = AppState::new_for_test(
+            post_repo.clone() as DynPostRepository,
+            user_repo.clone() as DynUserRepository,
+        );
+        Self {
+            post_repo,
+            user_repo,
+            state,
+        }
+    }
+
+    pub fn app(&self) -> Router {
+        create_router(self.state.clone())
+    }
 }
