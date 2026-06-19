@@ -1,11 +1,9 @@
-async fn delete(&self, id: i64) -> Result<bool, RepositoryError> {
-    let result = sqlx::query!(
-        r#"DELETE FROM posts WHERE id = $1"#,
-        id,
-    )
-    .execute(&self.pool)
-    .await
-    .map_err(|_| RepositoryError::Backend)?;
-
-    Ok(result.rows_affected() == 1)
+#[async_trait]
+pub trait PostRepository {
+    // ... insert, find_by_id, update, delete ...
+    async fn list(
+        &self,
+        cursor: Option<(DateTime<Utc>, i64)>,
+        limit: i32,
+    ) -> Result<Vec<Post>, RepositoryError>;
 }

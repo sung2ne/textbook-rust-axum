@@ -1,14 +1,12 @@
 impl PostService {
-    pub async fn delete(&self, id: i64) -> Result<(), ServiceError> {
-        let removed = self
-            .repo
-            .delete(id)
+    pub async fn list_recent(
+        &self,
+        cursor: Option<(DateTime<Utc>, i64)>,
+        limit: i32,
+    ) -> Result<Vec<Post>, ServiceError> {
+        self.repo
+            .list(cursor, limit)
             .await
-            .map_err(|_| ServiceError::Internal)?;
-        if removed {
-            Ok(())
-        } else {
-            Err(ServiceError::NotFound(id))
-        }
+            .map_err(|_| ServiceError::Internal)
     }
 }
