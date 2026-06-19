@@ -1,6 +1,3 @@
-use thiserror::Error;
-use crate::repository::error::RepositoryError;
-
 #[derive(Debug, Error)]
 pub enum ServiceError {
     #[error("리포지토리 오류")]
@@ -14,4 +11,7 @@ pub enum ServiceError {
         entity: &'static str,
         id: i64,
     },
+
+    #[error("비밀번호 처리 오류")]
+    PasswordHash(String),
 }

@@ -1,2 +1,3 @@
-pub mod posts;
+pub mod auth;
 pub mod comments;
+pub mod posts;
