@@ -1,8 +1,18 @@
-pub async fn create(
-    &self,
-    input: CreatePostInput,
-    author_id: i64,
-) -> Result<Post, ServiceError> {
-    let post = self.repo.insert(input, author_id).await?;
-    Ok(post)
+
+pub struct PostService { /* ... */ }
+
+impl PostService {
+    pub async fn create(&self, input: CreatePostInput) -> Result<Post, ServiceError> {
+        // ...
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn 제목이_비면_에러() {
+        // ...
+    }
 }
