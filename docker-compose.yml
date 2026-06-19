@@ -1,0 +1,4 @@
+services:
+  app:
+    # ...
+    stop_grace_period: 30s   # SIGTERM 후 30초 대기
