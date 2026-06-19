@@ -1,3 +1,6 @@
-[dependencies]
-rustboard-notifier = { path = "../notifier" }  # notifier에 의존!
-rustboard-domain = { path = "../domain" }
+[dev-dependencies]
+criterion = { version = "0.5", features = ["html_reports"] }
+
+[[bench]]
+name = "api_bench"
+harness = false
