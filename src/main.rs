@@ -1,9 +1,9 @@
-use crate::middleware::rate_limit_error::rate_limit_error_response;
+mod telemetry;
 
-let governor_conf = GovernorConfigBuilder::default()
-    .per_second(10)
-    .burst_size(30)
-    .key_extractor(ForwardedIpKeyExtractor)
-    .error_handler(move |e| rate_limit_error_response(e))
-    .finish()
-    .unwrap();
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    dotenvy::dotenv().ok();
+    telemetry::init_subscriber();
+
+    let config = std::sync::Arc::new(crate::config::Config::from_env()?);
+    // ... 이하 동일
