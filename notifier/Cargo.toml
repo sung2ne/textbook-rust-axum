@@ -1,0 +1,9 @@
+[dependencies]
+rustboard-domain = { path = "../domain" }
+rustboard-proto = { path = "../proto" }
+
+tokio = { workspace = true }
+tonic = { workspace = true }
+tracing = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }

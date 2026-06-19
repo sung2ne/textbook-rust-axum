@@ -1,0 +1,16 @@
+[dependencies]
+rustboard-domain = { path = "../domain" }
+rustboard-proto = { path = "../proto" }
+
+axum = { workspace = true }
+tokio = { workspace = true }
+sqlx = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tower = { workspace = true }
+tower-http = { workspace = true }
+tracing = { workspace = true }
+tonic = { workspace = true }
+thiserror = { workspace = true }
+jsonwebtoken = { workspace = true }
+argon2 = { workspace = true }
