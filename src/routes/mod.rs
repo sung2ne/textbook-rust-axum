@@ -1,28 +1,24 @@
-use axum::{
-    middleware as axum_mw,
-    routing::{get, post, patch, delete},
-    Router,
-};
-
-use crate::state::AppState;
-
-/// 인증 없이 접근 가능한 라우트
-pub fn public_routes() -> Router<AppState> {
+pub fn app_router() -> Router<AppState> {
     Router::new()
-        .route("/health", get(health::health_check))
-        .route("/signup", post(auth::signup))
-        .route("/login", post(auth::login))
-        .route("/posts", get(posts::list_posts))
-        .route("/posts/{id}", get(posts::get_post))
-        .route("/posts/{id}/comments", get(comments::list_comments))
+        .merge(auth_routes())
+        .merge(me_routes())
+        .nest("/posts", post_routes())
 }
 
-/// 인증이 필수인 라우트
-pub fn protected_routes() -> Router<AppState> {
+fn auth_routes() -> Router<AppState> {
     Router::new()
-        .route("/posts", post(posts::create_post))
-        .route("/posts/{id}", patch(posts::update_post))
-        .route("/posts/{id}", delete(posts::delete_post))
-        .route("/posts/{id}/comments", post(comments::create_comment))
-        .route("/me", get(auth::me))
+        .route("/signup", post(signup))
+        .route("/login", post(login))
+}
+
+fn me_routes() -> Router<AppState> {
+    Router::new()
+        .route("/me", get(get_me))
+}
+
+fn post_routes() -> Router<AppState> {
+    Router::new()
+        .route("/", get(list_posts).post(create_post))
+        .route("/{id}", get(get_post))
+        .route("/{id}/comments", post(create_comment))
 }
