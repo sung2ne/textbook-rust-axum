@@ -1,30 +1,16 @@
 use std::sync::Arc;
-
+use sqlx::PgPool;
+use tokio::sync::broadcast;
 use crate::config::Config;
+use crate::domain::notification::Notification;
 use crate::service::post::PostService;
-use crate::service::user::UserService;
-use crate::repository::post::DynPostRepository;
-use crate::repository::user::DynUserRepository;
+use crate::service::comment::CommentService;
 
 #[derive(Clone)]
 pub struct AppState {
     pub config: Arc<Config>,
+    pub pool: PgPool,
     pub posts_service: Arc<PostService>,
-    pub users_service: Arc<UserService>,
-}
-
-impl AppState {
-    pub fn new_for_test(
-        post_repo: DynPostRepository,
-        user_repo: DynUserRepository,
-    ) -> Self {
-        let config = Arc::new(Config::test_default());
-        let posts_service = Arc::new(PostService::new(post_repo));
-        let users_service = Arc::new(UserService::new(user_repo));
-        Self {
-            config,
-            posts_service,
-            users_service,
-        }
-    }
+    pub comments_service: Arc<CommentService>,
+    pub notify_tx: broadcast::Sender<Notification>,
 }
