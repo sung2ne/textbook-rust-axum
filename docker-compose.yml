@@ -1,4 +1,48 @@
 services:
   app:
-    # ...
-    stop_grace_period: 30s   # SIGTERM 후 30초 대기
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=postgres://rustboard:rustboard@db:5432/rustboard
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
+    depends_on:
+      db:
+        condition: service_healthy
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-bookworm
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: rustboard
+      POSTGRES_PASSWORD: rustboard
+      POSTGRES_DB: rustboard
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rustboard"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  otel-collector:
+    image: jaegertracing/all-in-one:1.54
+    ports:
+      - "4317:4317"      # OTLP gRPC
+      - "16686:16686"    # Jaeger UI
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+
+volumes:
+  pgdata:
+
+networks:
+  default:
+    name: rustboard-net
